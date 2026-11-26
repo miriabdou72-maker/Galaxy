@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Galaxie Animée — Planètes Réalistes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configuration typographique Tailwind pour le thème sombre spatial
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cinzel', 'Plus Jakarta Sans', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: #04070f;
+      color: #f1f5f9;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    /* Fond spatial sombre profond (#04070f) avec accents ambre (#f59e0b) et émeraude (#10b981) */
+    .galaxy-backdrop {
+      background-color: #04070f;
+      background-image:
+        radial-gradient(circle at 18% 14%, rgba(16, 185, 129, 0.055), transparent 42%),
+        radial-gradient(circle at 82% 18%, rgba(245, 158, 11, 0.065), transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(15, 23, 42, 0.78), #04070f 78%);
+    }
+
+    .panel-shell {
+      background: linear-gradient(165deg, rgba(10, 17, 32, 0.95) 0%, rgba(4, 7, 15, 0.99) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.78);
+    }
+
+    .galaxy-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .galaxy-canvas:active {
+      cursor: grabbing;
+    }
+
+    .action-btn {
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .action-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .planet-btn[aria-pressed="true"] {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(16, 185, 129, 0.22));
+      border-color: rgba(245, 158, 11, 0.85);
+      color: #fef3c7;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+
+  <style id="cosmic-starfall-background">
+    /* Couche décorative indépendante : ne modifie ni les sections ni les interactions du site. */
+    #cosmic-starfall-layer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .88;
+      mix-blend-mode: screen;
+    }
+    body > *:not(#cosmic-starfall-layer) { position: relative; z-index: 2; }
+    @media (prefers-reduced-motion: reduce) {
+      #cosmic-starfall-layer { opacity: .35; }
+    }
+  </style>
+
+
+  <style id="discovery-images-motion">
+    /* Animation douce réservée aux images des découvertes : aucun contenu ni placement modifié. */
+    #decouvertes-2026 article img {
+      transform-origin: 50% 50%;
+      animation: discoveryImageFloat 7s ease-in-out infinite;
+      will-change: transform, filter;
+      transition: transform 650ms cubic-bezier(.2,.7,.2,1), filter 650ms ease, box-shadow 650ms ease;
+    }
+    #decouvertes-2026 article:nth-of-type(2) img { animation-delay: -1.4s; }
+    #decouvertes-2026 article:nth-of-type(3) img { animation-delay: -2.8s; }
+    #decouvertes-2026 article:nth-of-type(4) img { animation-delay: -4.2s; }
+    #decouvertes-2026 article:nth-of-type(5) img { animation-delay: -5.6s; }
+    #decouvertes-2026 article img:hover {
+      animation-play-state: paused;
+      transform: translateY(-5px) scale(1.055) rotate(.35deg);
+      filter: brightness(1.13) saturate(1.16);
+      box-shadow: 0 12px 34px rgba(16,185,129,.20), 0 0 22px rgba(56,189,248,.14);
+    }
+    @keyframes discoveryImageFloat {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); filter: brightness(1) saturate(1); }
+      25% { transform: translate3d(0, -5px, 0) scale(1.012); filter: brightness(1.045) saturate(1.06); }
+      50% { transform: translate3d(0, 2px, 0) scale(1.018); filter: brightness(1.08) saturate(1.10); }
+      75% { transform: translate3d(0, -3px, 0) scale(1.008); filter: brightness(1.035) saturate(1.04); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #decouvertes-2026 article img { animation: none; transition: none; }
+    }
+  </style>
+</head>
+<body class="galaxy-backdrop min-h-screen flex flex-col">
+
+  <canvas id="cosmic-starfall-layer" aria-hidden="true"></canvas>
+
+
+  <!-- En-tête minimaliste avec titre, option sonore et bouton unique « Rejouer » -->
+  <header class="w-full border-b border-slate-800/80 bg-[#04070f]/95 backdrop-blur-md sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-emerald-500 flex items-center justify-center text-slate-950 font-extrabold text-base shrink-0">
+          ✦
+        </span>
+        <div class="truncate">
+          <h1 class="font-display text-base sm:text-xl font-extrabold tracking-wide text-slate-100 truncate">
+            Galaxie Animée — Planètes Réalistes
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 hidden sm:block">
+            Noyau galactique, bras spiraux, poussières cosmiques et mondes détaillés en mouvement continu
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="sound-toggle-btn"
+          type="button"
+          aria-pressed="false"
+          class="action-btn rounded-xl px-3 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200 flex items-center gap-1.5"
+          title="Activer ou couper le son Web Audio discret"
+        >
+          <span id="sound-icon">🔇</span>
+          <span id="sound-label" class="hidden md:inline">Son : OFF</span>
+        </button>
+
+        <button
+          id="replay-btn"
+          type="button"
+          class="action-btn rounded-xl px-4 py-2 bg-gradient-to-r from-amber-500 to-emerald-500 hover:from-amber-400 hover:to-emerald-400 text-slate-950 font-display font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-950/40"
+          title="Réinitialiser la galaxie, les orbites et la vue (Raccourci : R)"
+        >
+          ↻ Rejouer
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Zone principale de la galaxie animée sur canvas -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col gap-4">
+    <!-- Barre de boutons pour diriger la vue vers une planète et la suivre en continu -->
+    <section class="panel-shell rounded-2xl px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2.5" aria-label="Suivi continu des planètes">
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="planet-track-buttons">
+        <button type="button" data-planet-id="mercury" aria-pressed="false" class="planet-btn action-btn rounded-xl px-2.5 sm:px-3 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/90 text-xs font-bold text-slate-200">
+          Mercure
+        </button>
+        <button type="button" data-planet-id="venus" aria-pressed="false" class="planet-btn action-btn rounded-xl px-2.5 sm:px-3 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/90 text-xs font-bold text-amber-200">
+          Vénus
+        </button>
+        <button type="button" data-planet-id="earth" aria-pressed="false" class="planet-btn action-btn rounded-xl px-2.5 sm:px-3 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/90 text-xs font-bold text-sky-300">
+          Terre
+        </button>
+        <button type="button" data-planet-id="mars" aria-pressed="false" class="planet-btn action-btn rounded-xl px-2.5 sm:px-3 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/90 text-xs font-bold text-orange-300">
+          Mars
+        </button>
+        <button type="button" data-planet-id="jupiter" aria-pressed="false" class="planet-btn action-btn rounded-xl px-2.5 sm:px-3 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/90 text-xs font-bold text-amber-300">
+          Jupiter
+        </button>
+        <button type="button" data-planet-id="saturn" aria-pressed="false" class="planet-btn action-btn rounded-xl px-2.5 sm:px-3 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/90 text-xs font-bold text-yellow-200">
+          Saturne
+        </button>
+        <button type="button" data-planet-id="uranus" aria-pressed="false" class="planet-btn action-btn rounded-xl px-2.5 sm:px-3 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/90 text-xs font-bold text-cyan-200">
+          Uranus
+        </button>
+        <button type="button" data-planet-id="neptune" aria-pressed="false" class="planet-btn action-btn rounded-xl px-2.5 sm:px-3 py-1.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/90 text-xs font-bold text-blue-300">
+          Neptune
+        </button>
+        <button type="button" id="release-follow-btn" class="action-btn rounded-xl px-3 py-1.5 bg-emerald-950/70 hover:bg-emerald-900/80 border border-emerald-500/45 text-xs font-bold text-emerald-300">
+          Vue galaxie
+        </button>
+      </div>
+      <div id="tracking-status" class="text-xs font-semibold text-emerald-300">
+        Suivi : Vue galaxie libre
+      </div>
+    </section>
+
+    <div class="panel-shell rounded-2xl overflow-hidden flex-1 min-h-[450px] sm:min-h-[560px] relative">
+      <canvas id="galaxy-canvas" class="galaxy-canvas"></canvas>
+
+      <!-- Barre d'information non bloquante en bas du canvas -->
+      <div class="pointer-events-none absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-slate-300/90">
+        <span class="rounded-xl bg-[#04070f]/85 border border-slate-800/90 px-3 py-1.5">
+          Glisser sur une planète : perturber doucement l'orbite · Glisser sur le fond : déplacer la vue · Molette : zoom · Touche <strong class="text-amber-300">R</strong> : Rejouer
+        </span>
+        <span id="cycle-readout" class="rounded-xl bg-[#04070f]/85 border border-emerald-500/30 px-3 py-1.5 text-emerald-300 font-semibold tabular-nums">
+          Rotation active · Cycle #1
+        </span>
+      </div>
+    </div>
+
+    <!-- Section défilable compacte présentant les planètes réalistes visibles dans la galaxie -->
+    <section class="panel-shell rounded-2xl p-4 sm:p-5" aria-label="Aperçu des planètes réalistes">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="font-display text-sm sm:text-base font-bold text-slate-100">
+          Mondes en orbite dans la galaxie
+        </h2>
+        <span class="text-xs text-slate-400">
+          Éclairage directionnel depuis le noyau central et lunes actives
+        </span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs">
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800/90 p-2.5">
+          <div class="font-bold text-slate-200">Mercure</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Gris cendré &amp; cratères</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800/90 p-2.5">
+          <div class="font-bold text-amber-200">Vénus</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Voiles or &amp; tourbillons</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800/90 p-2.5">
+          <div class="font-bold text-sky-300">Terre</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Océans, terres &amp; Lune</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800/90 p-2.5">
+          <div class="font-bold text-orange-300">Mars</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Ocre rouille &amp; calotte</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800/90 p-2.5">
+          <div class="font-bold text-amber-300">Jupiter</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Bandes &amp; Tache Rouge</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800/90 p-2.5">
+          <div class="font-bold text-yellow-200">Saturne</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Anneaux &amp; Cassini</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800/90 p-2.5">
+          <div class="font-bold text-cyan-200">Uranus</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Bleu glacier &amp; anneau</div>
+        </div>
+        <div class="rounded-xl bg-slate-900/75 border border-slate-800/90 p-2.5">
+          <div class="font-bold text-blue-300">Neptune</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Azur profond &amp; tempête</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section des découvertes astronomiques récentes de 2026 -->
+    <section id="decouvertes-2026" class="panel-shell rounded-2xl p-4 sm:p-6" aria-label="Découvertes astronomiques récentes (2026)">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-800/90">
+        <div>
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-amber-400">
+            Actualités spatiales &amp; astrophysique
+          </span>
+          <h2 class="font-display text-base sm:text-xl font-bold text-slate-100 mt-0.5">
+            Découvertes astronomiques récentes (2026)
+          </h2>
+        </div>
+        <span class="rounded-xl bg-emerald-950/70 border border-emerald-500/40 px-3 py-1 text-xs font-semibold text-emerald-300">
+          Observations 2026
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+        <article class="rounded-xl bg-slate-900/70 border border-slate-800/90 p-4 flex flex-col gap-1.5">
+          <img src="https://media.esa.int/global/public/common/image/2026/11/j1504-6252-euclid-press-master-16bit-jpg.jpg?dl=" alt="Champ profond observé par Euclid montrant le quasar lointain J1504+6252" loading="lazy" class="w-full h-44 sm:h-52 object-cover rounded-lg border border-slate-700/70 mb-2" />
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-amber-300">Quasar lointain J1504+6252 (Dún Aonghasa)</h3>
+            <span class="text-[11px] font-semibold text-emerald-300 shrink-0">Euclid · Nov. 2026</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Le télescope spatial <strong class="text-slate-100">Euclid</strong> a identifié le quasar le plus lointain connu à ce jour, <strong class="text-amber-200">J1504+6252</strong> (surnommé <strong class="text-amber-200">Dún Aonghasa</strong>, décalage vers le rouge <span class="tabular-nums">z = 8,13</span>), observé environ <strong class="text-slate-100">630 millions d'années après le Big Bang</strong> et abritant un trou noir supermassif d'environ <strong class="text-slate-100">360 millions de masses solaires</strong>, confirmé notamment par Hubble et James Webb.
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-slate-900/70 border border-slate-800/90 p-4 flex flex-col gap-1.5">
+          <img src="https://d2pn8kiwq2w21t.cloudfront.net/original_images/jpegPIA17443.jpg" alt="Image infrarouge d’une comète montrant son halo de gaz et de poussières" loading="lazy" class="w-full h-44 sm:h-52 object-cover rounded-lg border border-slate-700/70 mb-2" />
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-amber-300">Comète C/2026 S1 (Euclid)</h3>
+            <span class="text-[11px] font-semibold text-emerald-300 shrink-0">Système solaire · 2026</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            En analysant les traînées d'objets rapides dans les relevés d'<strong class="text-slate-100">Euclid</strong>, des chercheurs ont mis au jour la comète active <strong class="text-amber-200">C/2026 S1 (Euclid)</strong>, confirmée par le Centre des planètes mineures après des observations au sol révélant son nuage de gaz et de poussières.
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-slate-900/70 border border-slate-800/90 p-4 flex flex-col gap-1.5">
+          <img src="https://d2pn8kiwq2w21t.cloudfront.net/original_images/jpegPIA10748.jpg" alt="Représentation scientifique de la structure spirale de la Voie lactée et de ses bras" loading="lazy" class="w-full h-44 sm:h-52 object-cover rounded-lg border border-slate-700/70 mb-2" />
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-amber-300">Ondes de choc galactiques &amp; bras de la Règle</h3>
+            <span class="text-[11px] font-semibold text-emerald-300 shrink-0">Voie lactée · 2026</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Des travaux publiés en 2026 sur la structure interne de la <strong class="text-slate-100">Voie lactée</strong> montrent que de vastes fronts d'onde de choc compriment le gaz et déclenchent la formation d'étoiles massives, invitant à réévaluer la frontière entre la barre galactique et la région associée au <strong class="text-amber-200">bras de la Règle (Norma)</strong>.
+          </p>
+        </article>
+
+        <article class="rounded-xl bg-slate-900/70 border border-slate-800/90 p-4 flex flex-col gap-1.5">
+          <img src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/hubble/releases/2026/09/STScI-01M0T8BARTCFQW684XQ932TNNM.png?fit=clip&amp;h=1247&amp;w=2000" alt="Images de Saturne et de son onde atmosphérique décagonale au pôle Sud observée par Hubble" loading="lazy" class="w-full h-44 sm:h-52 object-cover rounded-lg border border-slate-700/70 mb-2" />
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-amber-300">Onde polaire décagonale sur Saturne &amp; petits corps</h3>
+            <span class="text-[11px] font-semibold text-emerald-300 shrink-0">Hubble &amp; sondes · 2026</span>
+          </div>
+          <p class="text-slate-300 leading-relaxed">
+            Les campagnes d'observation de <strong class="text-slate-100">Hubble</strong> en 2026 ont suivi une grande onde atmosphérique à <strong class="text-amber-200">dix côtés (décagone)</strong> en évolution autour du pôle Sud de <strong class="text-slate-100">Saturne</strong>, tandis que les relevés du Système solaire et les missions planétaires (comme l'arrivée de <strong class="text-slate-100">BepiColombo</strong> autour de Mercure en novembre 2026) enrichissent l'étude des mondes et petits corps.
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full text-center px-4 py-5 text-xs sm:text-sm text-slate-400 border-t border-slate-800/70">
+    Création : Miriya Abdallah
+  </footer>
+
+  <script>
+    /**
+     * Gestionnaire audio Web Audio optionnel, discret et sécurisé.
+     * Aucun son n'est joué tant que l'utilisateur n'a pas activé le bouton dédié.
+     */
+    class OptionalGalaxySound {
+      constructor() {
+        this.enabled = false;
+        this.ctx = null;
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        if (this.enabled) {
+          this.ensureContext();
+          this.pulse(540, 0.08, "sine", 0.032);
+        }
+        return this.enabled;
+      }
+
+      ensureContext() {
+        try {
+          if (!this.enabled) return null;
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!this.ctx) {
+            this.ctx = new AudioCtx();
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      pulse(freq = 440, duration = 0.08, type = "sine", gainPeak = 0.03) {
+        try {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const safeFreq = Number.isFinite(freq) ? Math.max(65, Math.min(2000, freq)) : 440;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(safeFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(60, safeFreq * 0.74), now + duration);
+          gain.gain.setValueAtTime(gainPeak, now);
+          gain.gain.exponentialRampToValueAtTime(0.0005, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.015);
+        } catch (_err) {
+          // Ignore les erreurs liées aux politiques audio du navigateur
+        }
+      }
+    }
+
+    /**
+     * Moteur principal « Galaxie Animée — Planètes Réalistes »
+     * - Noyau galactique lumineux, bras spiraux d'étoiles et poussières/nébuleuses en rotation continue
+     * - Planètes détaillées et lunes en orbite avec éclairage directionnel depuis le noyau
+     * - Garde-fous numériques (dt borné, Number.isFinite) et bloc try/catch autour de la boucle d'animation
+     * - Déplacement de vue (pan), zoom molette, perturbation douce d'une planète et bouton unique « Rejouer » (touche R)
+     */
+    class RealisticGalaxyEngine {
+      constructor(canvas, sound) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext("2d");
+        this.sound = sound;
+
+        this.width = 960;
+        this.height = 560;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        this.cycleCount = 1;
+        this.elapsedTime = 0;
+
+        // Caméra : déplacement (pan) et zoom
+        this.view = {
+          x: 0,
+          y: 0,
+          targetX: 0,
+          targetY: 0,
+          zoom: 1,
+          targetZoom: 1
+        };
+
+        // Éléments de la galaxie et du système planétaire
+        this.backgroundStars = [];
+        this.spiralStars = [];
+        this.dustParticles = [];
+        this.nebulaClouds = [];
+        this.planets = [];
+        this.sparks = [];
+        this.maxSparks = 110;
+
+        // Interaction pointeur
+        this.pointerMode = null; // 'pan' | 'perturb'
+        this.activePlanet = null;
+        this.lastPointer = { x: 0, y: 0 };
+
+        // Planète actuellement verrouillée et suivie en continu par la caméra
+        this.trackedPlanetId = null;
+        this.onTrackingChange = null;
+
+        this.resize();
+        this.resetGalaxy();
+        this.bindEvents();
+
+        // Boucle d'animation continue protégée contre tout gel
+        let lastTs = performance.now();
+        const animateLoop = (now) => {
+          try {
+            const rawDt = (now - lastTs) / 1000;
+            lastTs = now;
+            const dt = Number.isFinite(rawDt) ? Math.min(Math.max(rawDt, 0.001), 0.05) : 0.016;
+            this.update(dt);
+            this.draw();
+          } catch (err) {
+            this.pointerMode = null;
+            this.activePlanet = null;
+            console.warn("Récupération sécurisée de la boucle d'animation :", err);
+          }
+          window.requestAnimationFrame(animateLoop);
+        };
+        window.requestAnimationFrame(animateLoop);
+      }
+
+      getDefaultZoom() {
+        if (this.width < 520) return 0.58;
+        if (this.width < 768) return 0.72;
+        if (this.width < 1100) return 0.88;
+        return 1.0;
+      }
+
+      resize() {
+        try {
+          const rect = this.canvas.getBoundingClientRect();
+          const w = Math.max(280, Math.floor(rect.width || window.innerWidth));
+          const h = Math.max(320, Math.floor(rect.height || 560));
+          this.width = w;
+          this.height = h;
+          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+          this.canvas.width = Math.floor(this.width * this.dpr);
+          this.canvas.height = Math.floor(this.height * this.dpr);
+          this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+
+          const baseZ = this.getDefaultZoom();
+          if (Math.abs(this.view.targetZoom - 1) < 0.001 && this.elapsedTime < 0.1) {
+            this.view.zoom = baseZ;
+            this.view.targetZoom = baseZ;
+          }
+        } catch (_err) {
+          // Ignore les erreurs de redimensionnement
+        }
+      }
+
+      screenToWorld(sx, sy) {
+        const z = Number.isFinite(this.view.zoom) && this.view.zoom > 0.1 ? this.view.zoom : 1;
+        return {
+          x: (sx - this.width * 0.5) / z + this.view.x,
+          y: (sy - this.height * 0.5) / z + this.view.y
+        };
+      }
+
+      /**
+       * Réinitialise proprement la galaxie, les bras spiraux, les poussières, les planètes, les lunes et la vue
+       */
+      resetGalaxy() {
+        this.elapsedTime = 0;
+        this.pointerMode = null;
+        this.activePlanet = null;
+        this.sparks = [];
+        this.trackedPlanetId = null;
+
+        const baseZ = this.getDefaultZoom();
+        this.view.x = 0;
+        this.view.y = 0;
+        this.view.targetX = 0;
+        this.view.targetY = 0;
+        this.view.zoom = baseZ;
+        this.view.targetZoom = baseZ;
+
+        // Champ d'étoiles lointaines
+        const bgPalette = ["#e2e8f0", "#94a3b8", "#fcd34d", "#6ee7b7"];
+        this.backgroundStars = Array.from({ length: 210 }, (_, i) => ({
+          x: (Math.random() - 0.5) * 2000,
+          y: (Math.random() - 0.5) * 1400,
+          r: Math.random() * 1.45 + 0.35,
+          alpha: Math.random() * 0.65 + 0.18,
+          color: bgPalette[i % bgPalette.length]
+        }));
+
+        // Bras spiraux d'étoiles (3 bras logarithmiques)
+        const armCount = 3;
+        const spiralPalette = ["#f8fafc", "#f59e0b", "#d97706", "#10b981", "#34d399", "#cbd5e1"];
+        this.spiralStars = Array.from({ length: 450 }, (_, i) => {
+          const arm = i % armCount;
+          const t = Math.pow(Math.random(), 0.72);
+          const radius = 28 + t * 410;
+          const baseArmAngle = (arm / armCount) * Math.PI * 2;
+          const twist = t * 4.2;
+          const scatter = (Math.random() - 0.5) * (0.32 + t * 0.34);
+          return {
+            radius,
+            angle: baseArmAngle + twist + scatter,
+            angularSpeed: (0.27 / (1 + t * 1.45)) * 0.85,
+            r: Math.random() * 2.1 + 0.6,
+            alpha: Math.random() * 0.8 + 0.2,
+            color: spiralPalette[(i + arm) % spiralPalette.length]
+          };
+        });
+
+        // Nuages de poussière cosmique en rotation alongée le long des bras
+        this.dustParticles = Array.from({ length: 140 }, (_, i) => {
+          const arm = i % armCount;
+          const t = 0.08 + Math.random() * 0.88;
+          const radius = 34 + t * 390;
+          const angle = (arm / armCount) * Math.PI * 2 + t * 4.2 + (Math.random() - 0.5) * 0.45;
+          return {
+            radius,
+            angle,
+            angularSpeed: (0.26 / (1 + t * 1.42)) * 0.85,
+            size: 1.2 + Math.random() * 2.6,
+            alpha: 0.14 + Math.random() * 0.28,
+            color: i % 3 === 0 ? "#f59e0b" : i % 3 === 1 ? "#10b981" : "#94a3b8"
+          };
+        });
+
+        // Nébuleuses douces des bras spiraux (accents ambre et émeraude)
+        this.nebulaClouds = Array.from({ length: 38 }, (_, i) => {
+          const arm = i % armCount;
+          const t = 0.14 + (i / 38) * 0.78;
+          const radius = 48 + t * 335;
+          const angle = (arm / armCount) * Math.PI * 2 + t * 4.2 + (Math.random() - 0.5) * 0.24;
+          const isAmber = i % 2 === 0;
+          return {
+            radius,
+            angle,
+            angularSpeed: (0.24 / (1 + t * 1.4)) * 0.85,
+            size: 42 + Math.random() * 56,
+            fill: isAmber ? "rgba(245, 158, 11, 0.048)" : "rgba(16, 185, 129, 0.044)"
+          };
+        });
+
+        // Planètes réalistes et lunes en orbite
+        const planetSpecs = [
+          {
+            id: "mercury",
+            name: "Mercure",
+            styleType: "mercury",
+            orbitRadius: 82,
+            angle: 0.35,
+            angularSpeed: 0.86,
+            radius: 8,
+            rimColor: "#cbd5e1",
+            craters: [
+              { x: -0.28, y: -0.18, r: 0.23 },
+              { x: 0.26, y: 0.15, r: 0.19 },
+              { x: 0.04, y: 0.36, r: 0.15 },
+              { x: -0.1, y: 0.04, r: 0.12 }
+            ],
+            moons: []
+          },
+          {
+            id: "venus",
+            name: "Vénus",
+            styleType: "venus",
+            orbitRadius: 124,
+            angle: 1.52,
+            angularSpeed: 0.64,
+            radius: 11,
+            rimColor: "#fde68a",
+            bands: [
+              { y: -0.52, h: 0.22, color: "rgba(254, 243, 199, 0.38)" },
+              { y: -0.15, h: 0.26, color: "rgba(217, 119, 6, 0.26)" },
+              { y: 0.22, h: 0.24, color: "rgba(254, 249, 195, 0.32)" },
+              { y: 0.52, h: 0.2, color: "rgba(180, 83, 9, 0.25)" }
+            ],
+            moons: []
+          },
+          {
+            id: "earth",
+            name: "Terre",
+            styleType: "earth",
+            orbitRadius: 172,
+            angle: 2.82,
+            angularSpeed: 0.49,
+            radius: 13.5,
+            rimColor: "#38bdf8",
+            continents: [
+              { angle: 0.55, rx: 0.44, ry: 0.28, ox: -0.14, oy: -0.12 },
+              { angle: 2.25, rx: 0.36, ry: 0.34, ox: 0.22, oy: 0.15 },
+              { angle: 4.15, rx: 0.28, ry: 0.22, ox: -0.06, oy: 0.28 }
+            ],
+            moons: [
+              {
+                name: "Lune",
+                styleType: "moon",
+                orbitRadius: 26,
+                angle: 1.05,
+                angularSpeed: 2.65,
+                radius: 3.8,
+                rimColor: "#e2e8f0",
+                craters: [
+                  { x: -0.22, y: -0.18, r: 0.24 },
+                  { x: 0.24, y: 0.2, r: 0.18 }
+                ]
+              }
+            ]
+          },
+          {
+            id: "mars",
+            name: "Mars",
+            styleType: "mars",
+            orbitRadius: 222,
+            angle: 4.12,
+            angularSpeed: 0.38,
+            radius: 10.5,
+            rimColor: "#fb923c",
+            bands: [
+              { y: -0.28, h: 0.22, color: "rgba(154, 52, 18, 0.36)" },
+              { y: 0.14, h: 0.26, color: "rgba(124, 45, 18, 0.38)" }
+            ],
+            moons: [
+              {
+                name: "Phobos",
+                styleType: "moon",
+                orbitRadius: 19,
+                angle: 2.35,
+                angularSpeed: 3.3,
+                radius: 2.2,
+                rimColor: "#d6d3d1"
+              },
+              {
+                name: "Deimos",
+                styleType: "moon",
+                orbitRadius: 26,
+                angle: 5.1,
+                angularSpeed: 2.1,
+                radius: 1.7,
+                rimColor: "#e7e5e4"
+              }
+            ]
+          },
+          {
+            id: "jupiter",
+            name: "Jupiter",
+            styleType: "jupiter",
+            orbitRadius: 288,
+            angle: 5.22,
+            angularSpeed: 0.27,
+            radius: 21.5,
+            rimColor: "#fdba74",
+            bands: [
+              { y: -0.66, h: 0.16, color: "rgba(180, 83, 9, 0.44)" },
+              { y: -0.38, h: 0.18, color: "rgba(254, 243, 199, 0.48)" },
+              { y: -0.08, h: 0.21, color: "rgba(154, 52, 18, 0.48)" },
+              { y: 0.24, h: 0.19, color: "rgba(253, 230, 138, 0.42)" },
+              { y: 0.56, h: 0.16, color: "rgba(146, 64, 14, 0.44)" }
+            ],
+            moons: [
+              {
+                name: "Io",
+                styleType: "io",
+                orbitRadius: 33,
+                angle: 0.65,
+                angularSpeed: 2.8,
+                radius: 3.0,
+                rimColor: "#fde047"
+              },
+              {
+                name: "Europe",
+                styleType: "europa",
+                orbitRadius: 42,
+                angle: 3.45,
+                angularSpeed: 1.95,
+                radius: 2.8,
+                rimColor: "#e2e8f0"
+              }
+            ]
+          },
+          {
+            id: "saturn",
+            name: "Saturne",
+            styleType: "saturn",
+            orbitRadius: 360,
+            angle: 0.92,
+            angularSpeed: 0.205,
+            radius: 18,
+            rimColor: "#fcd34d",
+            tilt: -0.34,
+            bands: [
+              { y: -0.54, h: 0.18, color: "rgba(180, 83, 9, 0.36)" },
+              { y: -0.18, h: 0.2, color: "rgba(254, 249, 195, 0.4)" },
+              { y: 0.16, h: 0.22, color: "rgba(217, 119, 6, 0.34)" },
+              { y: 0.52, h: 0.18, color: "rgba(146, 64, 14, 0.36)" }
+            ],
+            moons: [
+              {
+                name: "Titan",
+                styleType: "titan",
+                orbitRadius: 49,
+                angle: 2.15,
+                angularSpeed: 1.55,
+                radius: 3.9,
+                rimColor: "#fbbf24"
+              }
+            ]
+          },
+          {
+            id: "uranus",
+            name: "Uranus",
+            styleType: "uranus",
+            orbitRadius: 424,
+            angle: 3.62,
+            angularSpeed: 0.155,
+            radius: 14,
+            rimColor: "#67e8f9",
+            tilt: 1.18,
+            moons: [
+              {
+                name: "Titania",
+                styleType: "moon",
+                orbitRadius: 28,
+                angle: 1.4,
+                angularSpeed: 1.85,
+                radius: 2.6,
+                rimColor: "#cffafe"
+              }
+            ]
+          },
+          {
+            id: "neptune",
+            name: "Neptune",
+            styleType: "neptune",
+            orbitRadius: 482,
+            angle: 5.82,
+            angularSpeed: 0.12,
+            radius: 13.5,
+            rimColor: "#60a5fa",
+            bands: [
+              { y: -0.44, h: 0.22, color: "rgba(30, 64, 175, 0.48)" },
+              { y: 0.02, h: 0.24, color: "rgba(59, 130, 246, 0.36)" },
+              { y: 0.44, h: 0.2, color: "rgba(23, 37, 84, 0.5)" }
+            ],
+            moons: [
+              {
+                name: "Triton",
+                styleType: "moon",
+                orbitRadius: 26,
+                angle: 4.2,
+                angularSpeed: -1.7,
+                radius: 2.8,
+                rimColor: "#bfdbfe"
+              }
+            ]
+          }
+        ];
+
+        this.planets = planetSpecs.map((spec) => {
+          const x = Math.cos(spec.angle) * spec.orbitRadius;
+          const y = Math.sin(spec.angle) * spec.orbitRadius;
+          return {
+            ...spec,
+            x,
+            y,
+            spin: Math.random() * Math.PI * 2,
+            offsetX: 0,
+            offsetY: 0,
+            velX: 0,
+            velY: 0,
+            trail: [{ x, y }],
+            moons: (spec.moons || []).map((m) => ({
+              ...m,
+              x: x + Math.cos(m.angle) * m.orbitRadius,
+              y: y + Math.sin(m.angle) * m.orbitRadius
+            }))
+          };
+        });
+
+        this.updateCycleReadout();
+        this.notifyTrackingChange();
+      }
+
+      /**
+       * Verrouille la caméra sur une planète donnée pour l'observer de près en continu pendant son orbite
+       */
+      followPlanet(planetId) {
+        const target = this.planets.find((p) => p.id === planetId);
+        if (!target) return;
+
+        this.trackedPlanetId = target.id;
+        this.view.targetX = target.x;
+        this.view.targetY = target.y;
+
+        // Zoom lisible adapté au rayon visuel de la planète et à la taille du canvas
+        const responsiveScale = Math.max(0.75, Math.min(1.2, this.width / 960));
+        const desiredZoom = (92 / Math.max(8, target.radius)) * responsiveScale;
+        this.view.targetZoom = Math.max(1.25, Math.min(3.4, desiredZoom));
+
+        this.emitSparks(target.x, target.y, 12, target.rimColor);
+        this.sound.pulse(490 + target.radius * 8, 0.08, "sine", 0.03);
+        this.notifyTrackingChange();
+      }
+
+      /**
+       * Libère le suivi planétaire et ramène la vue d'ensemble sur la galaxie
+       */
+      releaseFollow() {
+        this.trackedPlanetId = null;
+        this.view.targetX = 0;
+        this.view.targetY = 0;
+        this.view.targetZoom = this.getDefaultZoom();
+        this.sound.pulse(360, 0.07, "sine", 0.025);
+        this.notifyTrackingChange();
+      }
+
+      notifyTrackingChange() {
+        if (typeof this.onTrackingChange === "function") {
+          const tracked = this.trackedPlanetId
+            ? this.planets.find((p) => p.id === this.trackedPlanetId) || null
+            : null;
+          this.onTrackingChange(tracked);
+        }
+      }
+
+      replay() {
+        this.cycleCount += 1;
+        this.resetGalaxy();
+        this.emitSparks(0, 0, 24, "#f59e0b");
+        this.sound.pulse(580, 0.09, "triangle", 0.036);
+      }
+
+      updateCycleReadout() {
+        const el = document.getElementById("cycle-readout");
+        if (el) {
+          el.textContent = `Rotation active · Cycle #${this.cycleCount}`;
+        }
+      }
+
+      emitSparks(x, y, count = 12, tint = "#10b981") {
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+        const palette = [tint, "#f59e0b", "#10b981", "#e2e8f0"];
+        const allowed = Math.max(0, this.maxSparks - this.sparks.length);
+        const n = Math.min(count, allowed);
+        for (let i = 0; i < n; i++) {
+          const ang = (i / Math.max(1, n)) * Math.PI * 2 + Math.random() * 0.45;
+          const spd = 28 + Math.random() * 88;
+          this.sparks.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.42 + Math.random() * 0.32,
+            maxLife: 0.75,
+            r: Math.random() * 2.1 + 0.9,
+            color: palette[i % palette.length]
+          });
+        }
+      }
+
+      findPlanetAt(wx, wy) {
+        let best = null;
+        let bestDist = Infinity;
+        for (const p of this.planets) {
+          const d = Math.hypot(wx - p.x, wy - p.y);
+          const hitRadius = Math.max(24, p.radius + 14);
+          if (d <= hitRadius && d < bestDist) {
+            best = p;
+            bestDist = d;
+          }
+        }
+        return best;
+      }
+
+      update(dt) {
+        if (!Number.isFinite(dt) || dt <= 0) return;
+        this.elapsedTime += dt;
+
+        // Rotation continue des bras spiraux, poussières et nébuleuses
+        for (const s of this.spiralStars) {
+          s.angle += s.angularSpeed * dt;
+        }
+        for (const d of this.dustParticles) {
+          d.angle += d.angularSpeed * dt;
+        }
+        for (const c of this.nebulaClouds) {
+          c.angle += c.angularSpeed * dt;
+        }
+
+        // Rotation continue des planètes et de leurs lunes
+        for (const p of this.planets) {
+          p.angle += p.angularSpeed * dt;
+          p.spin += dt * 0.52;
+
+          if (this.pointerMode === "perturb" && this.activePlanet === p) {
+            p.offsetX = Math.max(-60, Math.min(60, p.offsetX));
+            p.offsetY = Math.max(-60, Math.min(60, p.offsetY));
+          } else {
+            // Rappel élastique doux vers l'orbite régulière après perturbation
+            const springK = 5.4;
+            const damping = Math.exp(-3.5 * dt);
+            p.velX = (p.velX - springK * p.offsetX * dt) * damping;
+            p.velY = (p.velY - springK * p.offsetY * dt) * damping;
+            p.offsetX += p.velX * dt;
+            p.offsetY += p.velY * dt;
+          }
+
+          const baseX = Math.cos(p.angle) * p.orbitRadius;
+          const baseY = Math.sin(p.angle) * p.orbitRadius;
+          p.x = baseX + p.offsetX;
+          p.y = baseY + p.offsetY;
+
+          if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+            p.offsetX = 0;
+            p.offsetY = 0;
+            p.velX = 0;
+            p.velY = 0;
+            p.x = baseX;
+            p.y = baseY;
+          }
+
+          const lastPt = p.trail[p.trail.length - 1];
+          if (!lastPt || Math.hypot(p.x - lastPt.x, p.y - lastPt.y) >= 4.5) {
+            p.trail.push({ x: p.x, y: p.y });
+            if (p.trail.length > 36) {
+              p.trail.shift();
+            }
+          }
+
+          for (const m of p.moons) {
+            m.angle += m.angularSpeed * dt;
+            m.x = p.x + Math.cos(m.angle) * m.orbitRadius;
+            m.y = p.y + Math.sin(m.angle) * m.orbitRadius;
+          }
+        }
+
+        // Verrouillage continu : la cible de caméra suit la planète sélectionnée à chaque image
+        if (this.trackedPlanetId) {
+          const tracked = this.planets.find((p) => p.id === this.trackedPlanetId);
+          if (tracked && Number.isFinite(tracked.x) && Number.isFinite(tracked.y)) {
+            this.view.targetX = tracked.x;
+            this.view.targetY = tracked.y;
+          } else {
+            this.trackedPlanetId = null;
+            this.notifyTrackingChange();
+          }
+        }
+
+        // Interpolation fluide de la caméra et du zoom
+        const smooth = Math.min(1, dt * 8.5);
+        this.view.x += (this.view.targetX - this.view.x) * smooth;
+        this.view.y += (this.view.targetY - this.view.y) * smooth;
+        this.view.zoom += (this.view.targetZoom - this.view.zoom) * smooth;
+
+        // Mise à jour des étincelles légères
+        for (let i = this.sparks.length - 1; i >= 0; i--) {
+          const sp = this.sparks[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vx *= Math.exp(-2.4 * dt);
+          sp.vy *= Math.exp(-2.4 * dt);
+          sp.life -= dt;
+          if (sp.life <= 0) {
+            this.sparks.splice(i, 1);
+          }
+        }
+      }
+
+      /**
+       * Dessine l'arrière des anneaux (Saturne, Uranus) avec division de Cassini et ombre portée du globe
+       */
+      drawRingBack(ctx, p, sunAngle) {
+        if (p.styleType === "saturn") {
+          const tilt = p.tilt ?? -0.34;
+          const r = p.radius;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(tilt);
+
+          ctx.strokeStyle = "rgba(180, 145, 95, 0.36)";
+          ctx.lineWidth = r * 0.22;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 1.38, r * 0.44, 0, Math.PI, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(236, 204, 148, 0.84)";
+          ctx.lineWidth = r * 0.44;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 1.74, r * 0.56, 0, Math.PI, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(10, 14, 24, 0.82)";
+          ctx.lineWidth = r * 0.085;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 2.0, r * 0.64, 0, Math.PI, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(214, 182, 128, 0.7)";
+          ctx.lineWidth = r * 0.34;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 2.24, r * 0.72, 0, Math.PI, Math.PI * 2);
+          ctx.stroke();
+
+          const lightDirX = Math.cos(sunAngle - tilt);
+          const shadowOffsetX = -lightDirX * r * 0.55;
+          const shadowGrad = ctx.createRadialGradient(shadowOffsetX, -r * 0.12, r * 0.2, shadowOffsetX, -r * 0.12, r * 1.65);
+          shadowGrad.addColorStop(0, "rgba(4, 7, 15, 0.74)");
+          shadowGrad.addColorStop(0.55, "rgba(4, 7, 15, 0.32)");
+          shadowGrad.addColorStop(1, "rgba(4, 7, 15, 0)");
+          ctx.fillStyle = shadowGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.08, r * 2.45, r * 0.82, 0, Math.PI, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        } else if (p.styleType === "uranus") {
+          const tilt = p.tilt ?? 1.18;
+          const r = p.radius;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(tilt);
+
+          ctx.strokeStyle = "rgba(165, 243, 252, 0.46)";
+          ctx.lineWidth = Math.max(1.4, r * 0.14);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 1.72, r * 0.36, 0, Math.PI, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+      }
+
+      /**
+       * Dessine l'avant des anneaux par-dessus le globe de la planète
+       */
+      drawRingFront(ctx, p) {
+        if (p.styleType === "saturn") {
+          const tilt = p.tilt ?? -0.34;
+          const r = p.radius;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(tilt);
+
+          ctx.strokeStyle = "rgba(180, 145, 95, 0.42)";
+          ctx.lineWidth = r * 0.22;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 1.38, r * 0.44, 0, 0, Math.PI);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(245, 214, 158, 0.9)";
+          ctx.lineWidth = r * 0.44;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 1.74, r * 0.56, 0, 0, Math.PI);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(10, 14, 24, 0.85)";
+          ctx.lineWidth = r * 0.085;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 2.0, r * 0.64, 0, 0, Math.PI);
+          ctx.stroke();
+
+          ctx.strokeStyle = "rgba(218, 186, 132, 0.76)";
+          ctx.lineWidth = r * 0.34;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 2.24, r * 0.72, 0, 0, Math.PI);
+          ctx.stroke();
+
+          ctx.restore();
+        } else if (p.styleType === "uranus") {
+          const tilt = p.tilt ?? 1.18;
+          const r = p.radius;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(tilt);
+
+          ctx.strokeStyle = "rgba(165, 243, 252, 0.54)";
+          ctx.lineWidth = Math.max(1.4, r * 0.14);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 1.72, r * 0.36, 0, 0, Math.PI);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+      }
+
+      /**
+       * Dessine une planète ou une lune réaliste avec reliefs, bandes, atmosphère et ombre directionnelle
+       */
+      drawCelestialGlobe(ctx, body, sunAngle) {
+        const x = body.x;
+        const y = body.y;
+        const r = body.radius;
+        const lx = Math.cos(sunAngle);
+        const ly = Math.sin(sunAngle);
+
+        // Halo atmosphérique externe doux
+        const atmRadius = r * (body.styleType === "earth" || body.styleType === "neptune" || body.styleType === "uranus" ? 1.38 : 1.24);
+        const atmGrad = ctx.createRadialGradient(x, y, r * 0.82, x, y, atmRadius);
+        const glowColor = body.rimColor || "#e2e8f0";
+        atmGrad.addColorStop(0, glowColor + "42");
+        atmGrad.addColorStop(0.65, glowColor + "16");
+        atmGrad.addColorStop(1, "rgba(4, 7, 15, 0)");
+        ctx.fillStyle = atmGrad;
+        ctx.beginPath();
+        ctx.arc(x, y, atmRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.clip();
+
+        const baseGrad = ctx.createRadialGradient(
+          x - lx * r * 0.45,
+          y - ly * r * 0.45,
+          r * 0.1,
+          x,
+          y,
+          r * 1.15
+        );
+
+        switch (body.styleType) {
+          case "mercury":
+            baseGrad.addColorStop(0, "#cbd5e1");
+            baseGrad.addColorStop(0.55, "#78716c");
+            baseGrad.addColorStop(1, "#292524");
+            break;
+          case "venus":
+            baseGrad.addColorStop(0, "#fef3c7");
+            baseGrad.addColorStop(0.55, "#d97706");
+            baseGrad.addColorStop(1, "#78350f");
+            break;
+          case "earth":
+            baseGrad.addColorStop(0, "#38bdf8");
+            baseGrad.addColorStop(0.58, "#0284c7");
+            baseGrad.addColorStop(1, "#0c4a6e");
+            break;
+          case "mars":
+            baseGrad.addColorStop(0, "#fb923c");
+            baseGrad.addColorStop(0.55, "#c2410c");
+            baseGrad.addColorStop(1, "#431407");
+            break;
+          case "jupiter":
+            baseGrad.addColorStop(0, "#fef3c7");
+            baseGrad.addColorStop(0.52, "#d97706");
+            baseGrad.addColorStop(1, "#78350f");
+            break;
+          case "saturn":
+            baseGrad.addColorStop(0, "#fef9c3");
+            baseGrad.addColorStop(0.55, "#eab308");
+            baseGrad.addColorStop(1, "#854d0e");
+            break;
+          case "uranus":
+            baseGrad.addColorStop(0, "#cffafe");
+            baseGrad.addColorStop(0.6, "#22d3ee");
+            baseGrad.addColorStop(1, "#155e75");
+            break;
+          case "neptune":
+            baseGrad.addColorStop(0, "#60a5fa");
+            baseGrad.addColorStop(0.55, "#1d4ed8");
+            baseGrad.addColorStop(1, "#172554");
+            break;
+          case "io":
+            baseGrad.addColorStop(0, "#fef08a");
+            baseGrad.addColorStop(0.65, "#eab308");
+            baseGrad.addColorStop(1, "#854d0e");
+            break;
+          case "europa":
+            baseGrad.addColorStop(0, "#f8fafc");
+            baseGrad.addColorStop(0.7, "#cbd5e1");
+            baseGrad.addColorStop(1, "#64748b");
+            break;
+          case "titan":
+            baseGrad.addColorStop(0, "#fde68a");
+            baseGrad.addColorStop(0.65, "#d97706");
+            baseGrad.addColorStop(1, "#78350f");
+            break;
+          default:
+            baseGrad.addColorStop(0, "#f1f5f9");
+            baseGrad.addColorStop(0.6, "#94a3b8");
+            baseGrad.addColorStop(1, "#334155");
+            break;
+        }
+
+        ctx.fillStyle = baseGrad;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+
+        // Continents, océans et nuages de la Terre
+        if (body.styleType === "earth") {
+          const drift = (body.spin || 0) * 0.45;
+          for (const cont of body.continents || []) {
+            const cx = x + Math.cos(cont.angle + drift) * r * 0.42 + cont.ox * r * 0.4;
+            const cy = y + Math.sin(cont.angle + drift) * r * 0.36 + cont.oy * r * 0.3;
+            ctx.fillStyle = "rgba(22, 163, 74, 0.8)";
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, r * cont.rx, r * cont.ry, cont.angle, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.strokeStyle = "rgba(248, 250, 252, 0.45)";
+          ctx.lineWidth = Math.max(1, r * 0.11);
+          ctx.beginPath();
+          ctx.ellipse(x, y - r * 0.18, r * 0.72, r * 0.16, -0.15 + drift * 0.3, 0, Math.PI * 1.4);
+          ctx.stroke();
+        }
+
+        // Bandes atmosphériques, Grande Tache Rouge, tempête de Neptune et calotte polaire de Mars
+        if (Array.isArray(body.bands)) {
+          const tilt = body.tilt || -0.14;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(tilt);
+          for (const b of body.bands) {
+            ctx.fillStyle = b.color;
+            ctx.fillRect(-r * 1.2, b.y * r, r * 2.4, b.h * r);
+          }
+
+          if (body.styleType === "jupiter") {
+            const spotX = Math.cos(body.spin || 0) * r * 0.35;
+            const spotY = r * 0.22;
+            ctx.fillStyle = "rgba(194, 65, 12, 0.86)";
+            ctx.beginPath();
+            ctx.ellipse(spotX, spotY, r * 0.24, r * 0.13, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (body.styleType === "neptune") {
+            const stormX = Math.sin(body.spin || 0) * r * 0.28;
+            const stormY = r * 0.14;
+            ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+            ctx.beginPath();
+            ctx.ellipse(stormX, stormY, r * 0.22, r * 0.12, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (body.styleType === "mars") {
+            ctx.fillStyle = "rgba(254, 242, 242, 0.76)";
+            ctx.beginPath();
+            ctx.ellipse(0, -r * 0.86, r * 0.36, r * 0.14, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // Cratères sur Mercure et les lunes
+        if (body.styleType === "mercury" || body.styleType === "moon") {
+          const craters = body.craters || [
+            { x: -0.24, y: -0.16, r: 0.24 },
+            { x: 0.24, y: 0.2, r: 0.19 }
+          ];
+          for (const cr of craters) {
+            const crX = x + cr.x * r;
+            const crY = y + cr.y * r;
+            const crR = Math.max(1, cr.r * r);
+            ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+            ctx.beginPath();
+            ctx.arc(crX, crY, crR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Ombre nocturne opposée au noyau central
+        const shadowGrad = ctx.createRadialGradient(
+          x + lx * r * 0.55,
+          y + ly * r * 0.55,
+          r * 0.15,
+          x + lx * r * 0.35,
+          y + ly * r * 0.35,
+          r * 1.25
+        );
+        shadowGrad.addColorStop(0, "rgba(4, 7, 15, 0)");
+        shadowGrad.addColorStop(0.55, "rgba(4, 7, 15, 0.22)");
+        shadowGrad.addColorStop(1, "rgba(4, 7, 15, 0.78)");
+        ctx.fillStyle = shadowGrad;
+        ctx.fillRect(x - r, y - r, r * 2, r * 2);
+
+        // Reflet lumineux discret côté noyau
+        ctx.fillStyle = "rgba(255, 255, 255, 0.18)";
+        ctx.beginPath();
+        ctx.arc(x - lx * r * 0.42, y - ly * r * 0.42, Math.max(1.2, r * 0.22), 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Contour net
+        ctx.strokeStyle = glowColor + "88";
+        ctx.lineWidth = body.styleType === "moon" || body.styleType === "io" || body.styleType === "europa" || body.styleType === "titan" ? 0.9 : 1.3;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      draw() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.width, this.height);
+
+        // Fond spatial sombre profond (#04070f)
+        ctx.fillStyle = "#04070f";
+        ctx.fillRect(0, 0, this.width, this.height);
+
+        ctx.save();
+        ctx.translate(this.width * 0.5, this.height * 0.5);
+        ctx.scale(this.view.zoom, this.view.zoom);
+        ctx.translate(-this.view.x, -this.view.y);
+
+        // 1. Champ d'étoiles d'arrière-plan avec légère parallaxe
+        for (const st of this.backgroundStars) {
+          const px = st.x - this.view.x * 0.15;
+          const py = st.y - this.view.y * 0.15;
+          ctx.globalAlpha = st.alpha;
+          ctx.fillStyle = st.color;
+          ctx.beginPath();
+          ctx.arc(px, py, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 2. Nébuleuses des bras spiraux
+        for (const cloud of this.nebulaClouds) {
+          const cx = Math.cos(cloud.angle) * cloud.radius;
+          const cy = Math.sin(cloud.angle) * cloud.radius;
+          const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, cloud.size);
+          grad.addColorStop(0, cloud.fill);
+          grad.addColorStop(1, "rgba(4, 7, 15, 0)");
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(cx, cy, cloud.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 3. Poussières cosmiques en rotation continue
+        for (const d of this.dustParticles) {
+          const dx = Math.cos(d.angle) * d.radius;
+          const dy = Math.sin(d.angle) * d.radius;
+          ctx.globalAlpha = d.alpha;
+          ctx.fillStyle = d.color;
+          ctx.beginPath();
+          ctx.ellipse(dx, dy, d.size * 1.4, d.size * 0.75, d.angle + Math.PI * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 4. Étoiles des bras spiraux en rotation continue
+        for (const star of this.spiralStars) {
+          const sx = Math.cos(star.angle) * star.radius;
+          const sy = Math.sin(star.angle) * star.radius;
+          ctx.globalAlpha = star.alpha;
+          ctx.fillStyle = star.color;
+          ctx.beginPath();
+          ctx.arc(sx, sy, star.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 5. Orbites et sillages des planètes
+        for (const p of this.planets) {
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.orbitRadius, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (p.trail.length > 1) {
+            ctx.strokeStyle = p.rimColor;
+            ctx.globalAlpha = 0.28;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(p.trail[0].x, p.trail[0].y);
+            for (let i = 1; i < p.trail.length; i++) {
+              ctx.lineTo(p.trail[i].x, p.trail[i].y);
+            }
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        }
+
+        // 6. Noyau galactique lumineux (ambre #f59e0b et émeraude #10b981)
+        const pulse = 1 + Math.sin(this.elapsedTime * 2.2) * 0.06;
+        const coreOuter = ctx.createRadialGradient(0, 0, 4, 0, 0, 92 * pulse);
+        coreOuter.addColorStop(0, "rgba(245, 158, 11, 0.56)");
+        coreOuter.addColorStop(0.45, "rgba(245, 158, 11, 0.17)");
+        coreOuter.addColorStop(0.78, "rgba(16, 185, 129, 0.065)");
+        coreOuter.addColorStop(1, "rgba(4, 7, 15, 0)");
+        ctx.fillStyle = coreOuter;
+        ctx.beginPath();
+        ctx.arc(0, 0, 92 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        const coreInner = ctx.createRadialGradient(0, 0, 1, 0, 0, 21 * pulse);
+        coreInner.addColorStop(0, "#f8fafc");
+        coreInner.addColorStop(0.55, "#f59e0b");
+        coreInner.addColorStop(1, "#b45309");
+        ctx.fillStyle = coreInner;
+        ctx.beginPath();
+        ctx.arc(0, 0, 21 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 7. Planètes réalistes, anneaux et lunes en orbite
+        for (const p of this.planets) {
+          const sunAngle = Math.atan2(-p.y, -p.x);
+
+          for (const m of p.moons) {
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, m.orbitRadius, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          this.drawRingBack(ctx, p, sunAngle);
+          this.drawCelestialGlobe(ctx, p, sunAngle);
+          this.drawRingFront(ctx, p);
+
+          for (const m of p.moons) {
+            const moonSunAngle = Math.atan2(-m.y, -m.x);
+            this.drawCelestialGlobe(ctx, m, moonSunAngle);
+          }
+        }
+
+        // 8. Étincelles légères
+        for (const sp of this.sparks) {
+          ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.restore();
+      }
+
+      bindEvents() {
+        window.addEventListener("resize", () => {
+          this.resize();
+        });
+
+        // Raccourci clavier R pour réinitialiser la galaxie
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "r" || e.key === "R") {
+            e.preventDefault();
+            this.replay();
+          }
+        });
+
+        // Zoom doux à la molette
+        this.canvas.addEventListener("wheel", (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.1 : 0.9;
+          this.view.targetZoom = Math.max(0.4, Math.min(2.2, this.view.targetZoom * factor));
+        }, { passive: false });
+
+        // Clic ou toucher : perturber doucement une planète ou déplacer la vue
+        this.canvas.addEventListener("pointerdown", (e) => {
+          const rect = this.canvas.getBoundingClientRect();
+          const sx = e.clientX - rect.left;
+          const sy = e.clientY - rect.top;
+          const world = this.screenToWorld(sx, sy);
+
+          this.lastPointer = { x: world.x, y: world.y };
+          const hitPlanet = this.findPlanetAt(world.x, world.y);
+
+          if (hitPlanet) {
+            this.pointerMode = "perturb";
+            this.activePlanet = hitPlanet;
+            hitPlanet.offsetX = Math.max(-60, Math.min(60, world.x - Math.cos(hitPlanet.angle) * hitPlanet.orbitRadius));
+            hitPlanet.offsetY = Math.max(-60, Math.min(60, world.y - Math.sin(hitPlanet.angle) * hitPlanet.orbitRadius));
+            this.emitSparks(hitPlanet.x, hitPlanet.y, 10, hitPlanet.rimColor);
+            this.sound.pulse(420, 0.07, "sine", 0.028);
+          } else {
+            this.pointerMode = "pan";
+            this.activePlanet = null;
+          }
+
+          try {
+            this.canvas.setPointerCapture(e.pointerId);
+          } catch (_err) {
+            // Ignore si la capture de pointeur n'est pas disponible
+          }
+        });
+
+        this.canvas.addEventListener("pointermove", (e) => {
+          if (!this.pointerMode) return;
+          const rect = this.canvas.getBoundingClientRect();
+          const sx = e.clientX - rect.left;
+          const sy = e.clientY - rect.top;
+          const world = this.screenToWorld(sx, sy);
+          const dx = world.x - this.lastPointer.x;
+          const dy = world.y - this.lastPointer.y;
+
+          if (this.pointerMode === "perturb" && this.activePlanet) {
+            this.activePlanet.offsetX = Math.max(-60, Math.min(60, this.activePlanet.offsetX + dx));
+            this.activePlanet.offsetY = Math.max(-60, Math.min(60, this.activePlanet.offsetY + dy));
+            this.activePlanet.velX = dx * 12;
+            this.activePlanet.velY = dy * 12;
+          } else if (this.pointerMode === "pan") {
+            // Un déplacement manuel sur le fond libère le suivi verrouillé
+            if (this.trackedPlanetId && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) {
+              this.trackedPlanetId = null;
+              this.notifyTrackingChange();
+            }
+            this.view.targetX = Math.max(-460, Math.min(460, this.view.targetX - dx));
+            this.view.targetY = Math.max(-360, Math.min(360, this.view.targetY - dy));
+          }
+
+          this.lastPointer = { x: world.x, y: world.y };
+        });
+
+        const releasePointer = (e) => {
+          if (this.pointerMode === "perturb" && this.activePlanet) {
+            this.emitSparks(this.activePlanet.x, this.activePlanet.y, 8, "#10b981");
+          }
+          this.pointerMode = null;
+          this.activePlanet = null;
+          if (e && typeof e.pointerId === "number") {
+            try {
+              this.canvas.releasePointerCapture(e.pointerId);
+            } catch (_err) {
+              // Ignore
+            }
+          }
+        };
+
+        this.canvas.addEventListener("pointerup", releasePointer);
+        this.canvas.addEventListener("pointercancel", releasePointer);
+      }
+    }
+
+    // Démarrage autonome de la page
+    (function initGalaxieAnimeeRealiste() {
+      const canvas = document.getElementById("galaxy-canvas");
+      const replayBtn = document.getElementById("replay-btn");
+      const soundBtn = document.getElementById("sound-toggle-btn");
+      const soundIcon = document.getElementById("sound-icon");
+      const soundLabel = document.getElementById("sound-label");
+      const planetButtons = Array.from(document.querySelectorAll(".planet-btn[data-planet-id]"));
+      const releaseFollowBtn = document.getElementById("release-follow-btn");
+      const trackingStatus = document.getElementById("tracking-status");
+
+      const sound = new OptionalGalaxySound();
+      const engine = new RealisticGalaxyEngine(canvas, sound);
+
+      engine.onTrackingChange = (trackedPlanet) => {
+        planetButtons.forEach((btn) => {
+          const isSelected = Boolean(trackedPlanet && btn.dataset.planetId === trackedPlanet.id);
+          btn.setAttribute("aria-pressed", String(isSelected));
+        });
+
+        if (trackingStatus) {
+          if (trackedPlanet) {
+            trackingStatus.textContent = `Suivi verrouillé : ${trackedPlanet.name}`;
+            trackingStatus.className = "text-xs font-semibold text-amber-300";
+          } else {
+            trackingStatus.textContent = "Suivi : Vue galaxie libre";
+            trackingStatus.className = "text-xs font-semibold text-emerald-300";
+          }
+        }
+      };
+
+      planetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const planetId = btn.dataset.planetId;
+          if (planetId) {
+            engine.followPlanet(planetId);
+          }
+        });
+      });
+
+      if (releaseFollowBtn) {
+        releaseFollowBtn.addEventListener("click", () => {
+          engine.releaseFollow();
+        });
+      }
+
+      replayBtn.addEventListener("click", () => {
+        engine.replay();
+      });
+
+      soundBtn.addEventListener("click", () => {
+        const isOn = sound.toggle();
+        soundBtn.setAttribute("aria-pressed", String(isOn));
+        if (soundIcon) soundIcon.textContent = isOn ? "🔊" : "🔇";
+        if (soundLabel) soundLabel.textContent = isOn ? "Son : ON" : "Son : OFF";
+      });
+    })();
+  </script>
+
+  <script id="cosmic-starfall-engine">
+    (() => {
+      const canvas = document.getElementById('cosmic-starfall-layer');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d', { alpha: true });
+      if (!ctx) return;
+      let w = 0, h = 0, dpr = 1, last = 0, frame = 0;
+      const stars = [];
+      const meteors = [];
+      const rand = (a, b) => a + Math.random() * (b - a);
+      const makeStar = (initial = false) => ({
+        x: rand(0, w), y: initial ? rand(0, h) : rand(-35, -5),
+        r: rand(.45, 1.8), speed: rand(12, 66), drift: rand(-10, 10),
+        phase: rand(0, Math.PI * 2), pulse: rand(1.1, 4.2),
+        hue: Math.random() < .18 ? 160 : (Math.random() < .5 ? 205 : 42),
+        alpha: rand(.28, .9)
+      });
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+        canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = Math.min(260, Math.max(110, Math.floor(w * h / 5200)));
+        stars.length = 0;
+        for (let i = 0; i < count; i++) stars.push(makeStar(true));
+      }
+      function spawnMeteor() {
+        const fromLeft = Math.random() < .5;
+        const x = fromLeft ? rand(-w * .15, w * .65) : rand(w * .35, w * 1.1);
+        const y = rand(-h * .25, h * .45);
+        const angle = rand(.58, 1.05);
+        const speed = rand(420, 850);
+        meteors.push({ x, y, vx: Math.cos(angle) * speed * (fromLeft ? 1 : -1),
+          vy: Math.sin(angle) * speed, life: 0, max: rand(.55, 1.05), length: rand(90, 210),
+          width: rand(1.1, 2.4), tint: Math.random() < .35 ? '16,185,129' : '190,220,255' });
+      }
+      function draw(now) {
+        const dt = Math.min(.035, (now - (last || now)) / 1000); last = now; frame++;
+        ctx.clearRect(0, 0, w, h);
+        // Un voile nébuleux lent, très discret, qui donne de la profondeur au fond.
+        const glowX = w * (.5 + Math.sin(now * .00013) * .24);
+        const glowY = h * (.45 + Math.cos(now * .00010) * .2);
+        const glow = ctx.createRadialGradient(glowX, glowY, 0, glowX, glowY, Math.max(w, h) * .62);
+        glow.addColorStop(0, 'rgba(16,185,129,0.055)');
+        glow.addColorStop(.48, 'rgba(50,90,160,0.025)');
+        glow.addColorStop(1, 'rgba(4,7,15,0)');
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+        for (const s of stars) {
+          s.y += s.speed * dt; s.x += s.drift * dt;
+          if (s.y > h + 8 || s.x < -8 || s.x > w + 8) Object.assign(s, makeStar(false));
+          const twinkle = .55 + .45 * Math.sin(now * .001 * s.pulse + s.phase);
+          const a = s.alpha * twinkle;
+          ctx.beginPath(); ctx.fillStyle = `hsla(${s.hue},90%,${s.hue===42?78:88}%,${a})`;
+          ctx.shadowBlur = s.r > 1.25 ? 9 : 4;
+          ctx.shadowColor = s.hue === 160 ? 'rgba(16,185,129,.8)' : 'rgba(190,220,255,.8)';
+          ctx.arc(s.x, s.y, s.r * (.75 + twinkle * .35), 0, Math.PI * 2); ctx.fill();
+          if (s.r > 1.45 && twinkle > .9) {
+            ctx.strokeStyle = `rgba(210,235,255,${a * .48})`; ctx.lineWidth = .65;
+            ctx.beginPath(); ctx.moveTo(s.x - 4, s.y); ctx.lineTo(s.x + 4, s.y);
+            ctx.moveTo(s.x, s.y - 4); ctx.lineTo(s.x, s.y + 4); ctx.stroke();
+          }
+        }
+        ctx.shadowBlur = 0;
+        if (frame % 34 === 0 && meteors.length < 5) spawnMeteor();
+        for (let i = meteors.length - 1; i >= 0; i--) {
+          const m = meteors[i]; m.life += dt; m.x += m.vx * dt; m.y += m.vy * dt;
+          const t = Math.max(0, 1 - m.life / m.max);
+          const mag = Math.hypot(m.vx, m.vy), tx = m.x - m.vx / mag * m.length, ty = m.y - m.vy / mag * m.length;
+          const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
+          grad.addColorStop(0, `rgba(${m.tint},${t * .95})`);
+          grad.addColorStop(1, `rgba(${m.tint},0)`);
+          ctx.strokeStyle = grad; ctx.lineWidth = m.width * t; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(tx, ty); ctx.stroke();
+          ctx.fillStyle = `rgba(235,248,255,${t})`; ctx.beginPath(); ctx.arc(m.x, m.y, 1.6 * t, 0, Math.PI * 2); ctx.fill();
+          if (m.life >= m.max || m.x < -300 || m.x > w + 300 || m.y > h + 300) meteors.splice(i, 1);
+        }
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', resize, { passive: true });
+      resize(); requestAnimationFrame(draw);
+    })();
+  </script>
+
+</body>
+</html>
